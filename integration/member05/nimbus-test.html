@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nimbus - Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(0, 191, 255, 0.1);
+            border: 1px solid #00bfff;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 191, 255, 0.3);
+        }
+
+        .title {
+            font-size: 3rem;
+            color: #00bfff;
+            text-shadow: 0 0 20px #00bfff;
+            margin-bottom: 1rem;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #00bfff; }
+            to { text-shadow: 0 0 30px #00bfff, 0 0 40px #00bfff; }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00bfff, #0080ff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 191, 255, 0.6);
+        }
+
+        .status {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(57, 255, 20, 0.1);
+            border: 1px solid #39ff14;
+            border-radius: 8px;
+        }
+
+        .error {
+            background: rgba(255, 71, 87, 0.1);
+            border-color: #ff4757;
+        }
+    </style>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Supabase -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">NIMBUS</h1>
+        <p class="subtitle">Cyberpunk Event Planning Platform</p>
+        
+        <div id="auth-section">
+            <button class="btn" onclick="testSupabase()">Test Supabase Connection</button>
+            <button class="btn" onclick="testBackend()">Test Backend API</button>
+        </div>
+        
+        <div id="status"></div>
+    </div>
+
+    <script>
+        // Supabase configuration
+        const supabaseUrl = 'https://ogjjhakrquzhgtbxonjr.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9nampoYWtycXV6aGd0YnhvbmpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk0OTUwNTUsImV4cCI6MjA3NTA3MTA1NX0.C5fsoYz8lvYuMTVn_8oodRMjKt6bKUsYmxn_gy4dMc8';
+        
+        let supabase;
+        
+        try {
+            supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+            console.log('Supabase client created successfully');
+        } catch (error) {
+            console.error('Error creating Supabase client:', error);
+        }
+
+        function showStatus(message, isError = false) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="${isError ? 'error' : ''}">${message}</div>`;
+        }
+
+        async function testSupabase() {
+            showStatus('Testing Supabase connection...');
+            
+            try {
+                const { data, error } = await supabase.auth.getSession();
+                if (error) {
+                    showStatus(`Supabase Error: ${error.message}`, true);
+                } else {
+                    showStatus('✅ Supabase connection successful!');
+                }
+            } catch (error) {
+                showStatus(`Connection Error: ${error.message}`, true);
+            }
+        }
+
+        async function testBackend() {
+            showStatus('Testing backend API...');
+            
+            try {
+                const response = await fetch('http://localhost:8000/');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showStatus(`✅ Backend API: ${data.message}`);
+                } else {
+                    showStatus(`Backend Error: ${response.status}`, true);
+                }
+            } catch (error) {
+                showStatus(`API Error: ${error.message}`, true);
+            }
+        }
+
+        // Test on load
+        window.onload = function() {
+            showStatus('Nimbus initialized. Click buttons to test connections.');
+        };
+    </script>
+</body>
+</html>

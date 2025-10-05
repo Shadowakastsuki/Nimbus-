@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authenticating - Nimbus</title>
+    <style>
+        :root {
+            --primary-bg: #1a1a2e;
+            --secondary-bg: #16213e;
+            --accent-color: #00bfff;
+            --success-color: #39ff14;
+            --text-primary: #ffffff;
+            --text-secondary: #b8c5d6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .container {
+            background: rgba(0, 191, 255, 0.1);
+            border: 1px solid var(--accent-color);
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 191, 255, 0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .title {
+            color: var(--accent-color);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px var(--accent-color);
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { text-shadow: 0 0 20px var(--accent-color); }
+            50% { text-shadow: 0 0 30px var(--accent-color), 0 0 40px var(--accent-color); }
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 191, 255, 0.3);
+            border-top: 4px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin: 1rem 0;
+            min-height: 1.5rem;
+        }
+
+        .success {
+            color: var(--success-color);
+        }
+
+        .error {
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+            border: 1px solid #ff4757;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--accent-color), #0080ff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.4);
+        }
+
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(0, 191, 255, 0.3);
+            animation: dotPulse 1.5s ease-in-out infinite;
+        }
+
+        .dot:nth-child(1) { animation-delay: 0s; }
+        .dot:nth-child(2) { animation-delay: 0.3s; }
+        .dot:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes dotPulse {
+            0%, 100% { background: rgba(0, 191, 255, 0.3); }
+            50% { background: var(--accent-color); }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">NIMBUS</h1>
+        <p class="subtitle">Completing Authentication</p>
+        
+        <div class="spinner"></div>
+        
+        <div class="progress-dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+        
+        <div id="status" class="status">Verifying your credentials...</div>
+        
+        <div id="error-section" style="display: none;">
+            <div class="error">
+                <h3>Authentication Error</h3>
+                <p id="error-message"></p>
+            </div>
+            <a href="nimbus.html" class="btn">← Back to Sign In</a>
+        </div>
+    </div>
+
+    <script>
+        // Supabase configuration
+        const supabaseUrl = 'https://ogjjhakrquzhgtbxonjr.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9nampoYWtycXV6aGd0YnhvbmpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk0OTUwNTUsImV4cCI6MjA3NTA3MTA1NX0.C5fsoYz8lvYuMTVn_8oodRMjKt6bKUsYmxn_gy4dMc8';
+        
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        function updateStatus(message, isSuccess = false) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            if (isSuccess) {
+                statusDiv.classList.add('success');
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error-section').style.display = 'block';
+            document.querySelector('.spinner').style.display = 'none';
+            document.querySelector('.progress-dots').style.display = 'none';
+        }
+
+        async function handleAuthCallback() {
+            try {
+                updateStatus('Processing authentication...');
+
+                // Handle the OAuth callback
+                const { data, error } = await supabase.auth.getSession();
+
+                if (error) {
+                    console.error('Auth callback error:', error);
+                    showError(`Authentication failed: ${error.message}`);
+                    return;
+                }
+
+                if (data.session?.user) {
+                    updateStatus('✅ Authentication successful!', true);
+                    
+                    // Wait a moment to show success message
+                    setTimeout(() => {
+                        updateStatus('🏠 Redirecting to your dashboard...');
+                        
+                        // Redirect to home page
+                        setTimeout(() => {
+                            window.location.href = 'home.html';
+                        }, 1000);
+                    }, 1000);
+                } else {
+                    // No session found, check URL for auth fragments
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+                    
+                    if (hashParams.get('access_token') || urlParams.get('code')) {
+                        updateStatus('Processing OAuth response...');
+                        
+                        // Wait for Supabase to process the OAuth callback
+                        setTimeout(async () => {
+                            const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+                            
+                            if (sessionData.session?.user) {
+                                updateStatus('✅ Authentication successful!', true);
+                                setTimeout(() => {
+                                    window.location.href = 'home.html';
+                                }, 1500);
+                            } else {
+                                showError('Authentication session not found. Please try signing in again.');
+                            }
+                        }, 2000);
+                    } else {
+                        showError('No authentication data found. Please try signing in again.');
+                    }
+                }
+
+            } catch (error) {
+                console.error('Callback handling error:', error);
+                showError(`Unexpected error: ${error.message}`);
+            }
+        }
+
+        // Listen for auth state changes
+        supabase.auth.onAuthStateChange((event, session) => {
+            console.log('Auth state change:', event, session);
+            
+            if (event === 'SIGNED_IN' && session?.user) {
+                updateStatus('✅ Successfully signed in!', true);
+                setTimeout(() => {
+                    updateStatus('🏠 Redirecting to dashboard...');
+                    setTimeout(() => {
+                        window.location.href = 'home.html';
+                    }, 1000);
+                }, 1000);
+            } else if (event === 'TOKEN_REFRESHED') {
+                updateStatus('🔄 Session refreshed, redirecting...');
+                setTimeout(() => {
+                    window.location.href = 'home.html';
+                }, 1000);
+            }
+        });
+
+        // Start the authentication process when page loads
+        window.addEventListener('load', () => {
+            // Small delay to ensure Supabase is ready
+            setTimeout(handleAuthCallback, 500);
+        });
+
+        // Fallback: redirect to home after 10 seconds if nothing happens
+        setTimeout(() => {
+            const statusDiv = document.getElementById('status');
+            if (!statusDiv.classList.contains('success')) {
+                updateStatus('⏰ Taking longer than expected...');
+                setTimeout(() => {
+                    window.location.href = 'home.html';
+                }, 2000);
+            }
+        }, 10000);
+    </script>
+</body>
+</html>

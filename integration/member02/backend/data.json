@@ -1,0 +1,69 @@
+{
+  "weather_data": {
+    "Golden Gate Park, SF": [
+      {
+        "date": "2025-10-03",
+        "time_slot": "morning",
+        "air_temp_c": 18.5,
+        "relative_humidity_percent": 75,
+        "wind_speed_kph": 15,
+        "solar_radiation_w_m2": 250,
+        "precipitation_mm": 0,
+        "cloud_cover_percent": 30,
+        "historical_risk": {
+          "very_hot_risk": 5,     
+          "very_cold_risk": 15,
+          "very_windy_risk": 50,
+          "very_wet_risk": 10
+        }
+      },
+      {
+        "date": "2025-10-03",
+        "time_slot": "afternoon",
+        "air_temp_c": 22.0,
+        "relative_humidity_percent": 60,
+        "wind_speed_kph": 20,
+        "solar_radiation_w_m2": 700,
+        "precipitation_mm": 0,
+        "cloud_cover_percent": 15,
+        "historical_risk": {
+          "very_hot_risk": 10,     
+          "very_cold_risk": 5,
+          "very_windy_risk": 75,
+          "very_wet_risk": 5
+        }
+      }
+    ],
+    "Yosemite National Park": [
+      {
+        "date": "2025-08-15",
+        "time_slot": "day",
+        "air_temp_c": 28.0,
+        "relative_humidity_percent": 30,
+        "wind_speed_kph": 5,
+        "solar_radiation_w_m2": 850,
+        "precipitation_mm": 0,
+        "cloud_cover_percent": 5,
+        "historical_risk": {
+          "very_hot_risk": 90,     
+          "very_cold_risk": 0,
+          "very_windy_risk": 10,
+          "very_wet_risk": 0
+        }
+      }
+    ]
+  },
+  "user_saved_events": [
+    {
+        "id": "e_001",
+        "activity": "Hiking",
+        "location": "Golden Gate Park, SF",
+        "date": "2025-10-03",
+        "time_slot": "morning",
+        "comfort_index": 75,
+        "recommendations": [
+            "Tie down light gear", "Bring a light jacket"
+        ]
+    }
+  ]
+}

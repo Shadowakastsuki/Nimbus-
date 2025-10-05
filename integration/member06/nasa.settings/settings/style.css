@@ -1,0 +1,90 @@
+/* === Main Page Styles for the Demo === */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  transition: background-color 0.3s, color 0.3s;
+  background-color: #f0f2f5;
+  color: #1c1e21;
+}
+
+body.dark-mode {
+  background-color: #1a1c33;
+  color: #e0e0e0;
+}
+
+/* NEW: Style for the header */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+body.dark-mode .app-header {
+  background-color: #2c2f48;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.app-header h1 {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+/* NEW: Style for the settings icon button */
+.settings-btn {
+  background: none;
+  border: none;
+  font-size: 2.2rem; /* Makes the gear icon larger */
+  cursor: pointer;
+  color: #555;
+  padding: 0;
+  line-height: 1;
+}
+
+body.dark-mode .settings-btn {
+  color: #e0e0e0;
+}
+
+/* === Settings Panel and Toggle Switch styles (No changes below this line) === */
+.settings-panel {
+  position: fixed;
+  top: 0;
+  right: -400px;
+  width: 350px;
+  height: 100%;
+  background-color: #ffffff;
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.2);
+  transition: right 0.4s ease-in-out;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+body.dark-mode .settings-panel {
+    background-color: #2c2f48;
+    color: #fff;
+}
+
+.settings-panel.open { right: 0; }
+.settings-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #e0e0e0; }
+body.dark-mode .settings-header { border-bottom: 1px solid #4c516d; }
+.settings-header h2 { margin: 0; }
+.close-btn { background: none; border: none; font-size: 2.5rem; cursor: pointer; line-height: 1; color: #888; }
+body.dark-mode .close-btn { color: #fff; }
+.settings-content { padding: 20px; overflow-y: auto; flex-grow: 1; }
+.settings-group { margin-bottom: 30px; }
+.settings-group h3 { margin-top: 0; color: #657786; border-bottom: 1px solid #e0e0e0; padding-bottom: 8px; font-size: 1rem; text-transform: uppercase; }
+body.dark-mode .settings-group h3 { color: #a0a8d4; border-bottom: 1px solid #4c516d; }
+.setting-row { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
+.logout-btn { width: 100%; padding: 10px; margin-top: 20px; background-color: #d9534f; color: white; border: none; border-radius: 5px; cursor: pointer;}
+.toggle-switch-container { display: flex; align-items: center; gap: 12px; }
+.toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; }
+.slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; }
+input:checked + .slider { background-color: #2196F3; }
+input:checked + .slider:before { transform: translateX(22px); }
+.slider.round { border-radius: 34px; }
+.slider.round:before { border-radius: 50%; }

@@ -1,0 +1,245 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;700&display=swap');
+
+:root {
+  --background-color: #1a1a2e;
+  --primary-text: #ffffff;
+  --secondary-text: #a9a9b3;
+  --border-color: #00ffff44;
+  --accent-cyan: #00ffff;
+  --accent-orange: #ff8c00;
+  --accent-pink: #ff007f;
+  --card-background: #23233c;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--background-color);
+  color: var(--primary-text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+
+.dashboard {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* --- Top Section: Inputs and Gauge --- */
+.top-section {
+  background-color: var(--card-background);
+  border-radius: 16px;
+  padding: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+}
+
+.event-details {
+  flex-basis: 35%;
+}
+
+.event-details h1 {
+  font-size: 1.8rem;
+  margin-top: 0;
+  margin-bottom: 2rem;
+  color: var(--accent-pink);
+  font-weight: 500;
+}
+
+.input-group {
+  margin-bottom: 1.2rem;
+}
+
+.input-group label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--secondary-text);
+  margin-bottom: 0.5rem;
+}
+
+.input-field {
+  width: 100%;
+  background-color: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.8rem;
+  color: var(--primary-text);
+  font-family: 'Poppins', sans-serif;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.search-button {
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid var(--accent-pink);
+  background-color: var(--accent-pink);
+  color: var(--primary-text);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.search-button:hover {
+  background-color: transparent;
+  color: var(--accent-pink);
+}
+
+/* --- Bottom Section: Recommendations --- */
+.bottom-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.bottom-section h2 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.recommendations-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
+/* --- Saved Events Section --- */
+.saved-events {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--card-background);
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+}
+
+.saved-events span {
+  color: var(--secondary-text);
+}
+
+.plan-event-button {
+  background-color: transparent;
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.plan-event-button:hover {
+  background-color: var(--accent-cyan);
+  color: var(--background-color);
+}
+
+
+/* --- Comfort Gauge Component --- */
+.gauge-container {
+  flex-basis: 60%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.gauge {
+  position: relative;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: conic-gradient(
+    var(--accent-cyan) 0deg,
+    var(--accent-cyan) var(--gauge-value),
+    var(--accent-orange) var(--gauge-value),
+    var(--accent-orange) 360deg
+  );
+  box-shadow: 0 0 30px var(--accent-cyan), inset 0 0 30px var(--accent-cyan);
+}
+
+.gauge::before {
+  content: '';
+  position: absolute;
+  width: 85%;
+  height: 85%;
+  background-color: var(--card-background);
+  border-radius: 50%;
+  box-shadow: 0 0 15px rgba(0,0,0,0.5) inset;
+}
+
+.gauge-content {
+  position: relative;
+  text-align: center;
+  z-index: 1;
+}
+
+.gauge-content .score {
+  font-size: 5rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.gauge-content .text {
+  font-size: 1.1rem;
+  color: var(--primary-text);
+  font-weight: 500;
+  margin-top: -10px;
+}
+
+.gauge-content .conditions {
+  font-size: 0.9rem;
+  color: var(--secondary-text);
+  margin-top: 5px;
+}
+
+.gauge-title {
+  position: absolute;
+  top: 15px;
+  font-size: 1.1rem;
+  color: var(--secondary-text);
+  font-weight: 500;
+}
+
+
+/* --- Recommendation Card Component --- */
+.card {
+  background-color: var(--background-color);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.card-icon {
+  font-size: 2rem;
+}
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--primary-text);
+}
+
+.card-subtitle {
+  font-size: 0.9rem;
+  color: var(--secondary-text);
+}

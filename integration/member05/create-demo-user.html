@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Demo User - Nimbus</title>
+    <style>
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .container {
+            background: rgba(0, 191, 255, 0.1);
+            border: 1px solid #00bfff;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        .title {
+            color: #00bfff;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px #00bfff;
+            font-size: 2rem;
+        }
+        .btn {
+            background: linear-gradient(45deg, #00bfff, #0080ff);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .result {
+            background: rgba(57, 255, 20, 0.1);
+            border: 1px solid #39ff14;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            text-align: left;
+        }
+        .error {
+            background: rgba(255, 71, 87, 0.1);
+            border-color: #ff4757;
+            color: #ff4757;
+        }
+        .demo-credentials {
+            background: rgba(0, 191, 255, 0.2);
+            border: 2px solid #00bfff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-size: 1.1rem;
+        }
+        .credential-item {
+            margin: 0.5rem 0;
+            padding: 0.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+        }
+        .login-btn {
+            background: linear-gradient(45deg, #39ff14, #00ff88);
+            font-size: 20px;
+            padding: 20px 40px;
+            margin-top: 1rem;
+        }
+        .step {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🎮 Create Demo User</h1>
+        
+        <p>Create a ready-to-use demo account with sample data for testing Nimbus!</p>
+        
+        <button class="btn" onclick="createDemoUser()" id="createBtn">🚀 Create Demo User</button>
+        
+        <div id="result"></div>
+        
+        <div class="demo-credentials" id="credentials" style="display: none;">
+            <h3 style="color: #00bfff; text-align: center;">🎯 Demo User Credentials</h3>
+            <div class="credential-item">
+                <strong>📧 Email:</strong> demo@nimbus.dev
+            </div>
+            <div class="credential-item">
+                <strong>🔑 Password:</strong> demo123456
+            </div>
+            <div class="credential-item">
+                <strong>👤 Name:</strong> Demo User
+            </div>
+            
+            <button class="btn login-btn" onclick="goToLogin()">
+                🏠 Go to Login & Test Dashboard
+            </button>
+        </div>
+
+        <div class="step">
+            <h3 style="color: #00bfff;">📋 What This Creates:</h3>
+            <ul>
+                <li>✅ Demo user account with confirmed email</li>
+                <li>✅ User profile and preferences</li>
+                <li>✅ Sample events (concerts, hiking, workshops)</li>
+                <li>✅ Sample alerts and notifications</li>
+                <li>✅ Activity history</li>
+                <li>✅ Ready for immediate login</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Supabase configuration with SERVICE ROLE KEY
+        const supabaseUrl = 'https://ogjjhakrquzhgtbxonjr.supabase.co';
+        const serviceRoleKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9nampoYWtycXV6aGd0YnhvbmpyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1OTQ5NTA1NSwiZXhwIjoyMDc1MDcxMDU1fQ.4mOuzlZJxNgsWrrQEdV_0aoJaAL-w2E0aZ9MjbjslRM';
+        
+        const supabaseAdmin = window.supabase.createClient(supabaseUrl, serviceRoleKey);
+
+        function showResult(content, isError = false) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="result ${isError ? 'error' : ''}">${content}</div>`;
+        }
+
+        async function createDemoUser() {
+            const createBtn = document.getElementById('createBtn');
+            createBtn.disabled = true;
+            createBtn.textContent = '🔄 Creating Demo User...';
+
+            try {
+                showResult('🔧 Creating demo user account...');
+
+                // First, try to delete existing demo user if it exists
+                try {
+                    const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
+                    const existingDemo = existingUsers.users.find(user => user.email === 'demo@nimbus.dev');
+                    if (existingDemo) {
+                        await supabaseAdmin.auth.admin.deleteUser(existingDemo.id);
+                        showResult('🗑️ Removed existing demo user...\n🔧 Creating fresh demo user...');
+                    }
+                } catch (e) {
+                    console.log('No existing demo user to remove');
+                }
+
+                // Create demo user with confirmed email
+                const { data: userData, error: userError } = await supabaseAdmin.auth.admin.createUser({
+                    email: 'demo@nimbus.dev',
+                    password: 'demo123456',
+                    email_confirm: true,
+                    user_metadata: {
+                        full_name: 'Demo User'
+                    }
+                });
+
+                if (userError) {
+                    showResult(`❌ Error creating user: ${userError.message}`, true);
+                    createBtn.disabled = false;
+                    createBtn.textContent = '🚀 Create Demo User';
+                    return;
+                }
+
+                const userId = userData.user.id;
+                showResult(`✅ Demo user created!\n🔧 Setting up sample data...`);
+
+                // Wait a moment for the trigger to create user profile
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                // Create user preferences
+                const preferences = [
+                    { user_id: userId, activity_type: 'concerts', enabled: true },
+                    { user_id: userId, activity_type: 'hiking', enabled: true },
+                    { user_id: userId, activity_type: 'workshops', enabled: true },
+                    { user_id: userId, activity_type: 'gaming', enabled: true },
+                    { user_id: userId, activity_type: 'festivals', enabled: true },
+                    { user_id: userId, activity_type: 'sports', enabled: false },
+                    { user_id: userId, activity_type: 'networking', enabled: true },
+                    { user_id: userId, activity_type: 'fishing', enabled: false }
+                ];
+
+                await supabaseAdmin.table('user_preferences').insert(preferences);
+
+                // Create sample events
+                const now = new Date();
+                const events = [
+                    {
+                        title: 'Cyberpunk Music Festival 2025',
+                        description: 'The ultimate electronic music experience with neon lights, holographic displays, and futuristic vibes. Join us for a night of cutting-edge beats and cyberpunk culture.',
+                        location: 'Neo Tokyo Arena, Downtown District',
+                        event_date: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+                        created_by: userId,
+                        activity_type: 'concerts',
+                        max_attendees: 500,
+                        weather_dependent: false
+                    },
+                    {
+                        title: 'Mountain Hiking Adventure',
+                        description: 'Explore scenic mountain trails with experienced guides. Perfect for nature lovers and adventure seekers.',
+                        location: 'Blue Ridge Mountains, Trail Head #3',
+                        event_date: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+                        created_by: userId,
+                        activity_type: 'hiking',
+                        max_attendees: 25,
+                        weather_dependent: true
+                    },
+                    {
+                        title: 'AI & Future Tech Workshop',
+                        description: 'Learn about artificial intelligence, machine learning, and emerging technologies shaping our future.',
+                        location: 'Innovation Hub, Tech District',
+                        event_date: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+                        created_by: userId,
+                        activity_type: 'workshops',
+                        max_attendees: 50,
+                        weather_dependent: false
+                    },
+                    {
+                        title: 'Cyberpunk Gaming Tournament',
+                        description: 'Competitive gaming event featuring the latest cyberpunk-themed games. Prizes and live streaming included!',
+                        location: 'Cyber Arena Gaming Center',
+                        event_date: new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+                        created_by: userId,
+                        activity_type: 'gaming',
+                        max_attendees: 100,
+                        weather_dependent: false
+                    }
+                ];
+
+                const { data: createdEvents } = await supabaseAdmin.table('events').insert(events).select();
+
+                // Create sample alerts
+                const alerts = [
+                    {
+                        user_id: userId,
+                        title: 'Weather Alert',
+                        message: 'Perfect weather expected for your hiking adventure this weekend! Clear skies and 22°C.',
+                        alert_type: 'weather',
+                        severity: 'low',
+                        event_id: createdEvents[1].id
+                    },
+                    {
+                        user_id: userId,
+                        title: 'Event Reminder',
+                        message: 'Your AI Workshop starts in 2 days. Don\'t forget to bring your laptop and notebook!',
+                        alert_type: 'reminder',
+                        severity: 'medium',
+                        event_id: createdEvents[2].id
+                    },
+                    {
+                        user_id: userId,
+                        title: 'New Recommendation',
+                        message: 'Based on your interests, we found a new Virtual Reality Art Exhibition you might love!',
+                        alert_type: 'recommendation',
+                        severity: 'low',
+                        event_id: null
+                    }
+                ];
+
+                await supabaseAdmin.table('alerts').insert(alerts);
+
+                // Save some events for the user
+                const savedEvents = [
+                    { user_id: userId, event_id: createdEvents[0].id },
+                    { user_id: userId, event_id: createdEvents[3].id }
+                ];
+
+                await supabaseAdmin.table('saved_events').insert(savedEvents);
+
+                // Create activity log
+                const activities = [
+                    {
+                        user_id: userId,
+                        action: 'signup',
+                        details: { source: 'demo_creation', timestamp: now.toISOString() }
+                    },
+                    {
+                        user_id: userId,
+                        action: 'event_created',
+                        details: { event_title: 'Cyberpunk Music Festival 2025', timestamp: now.toISOString() }
+                    },
+                    {
+                        user_id: userId,
+                        action: 'preferences_updated',
+                        details: { preferences_count: 8, timestamp: now.toISOString() }
+                    },
+                    {
+                        user_id: userId,
+                        action: 'event_saved',
+                        details: { event_title: 'Cyberpunk Gaming Tournament', timestamp: now.toISOString() }
+                    }
+                ];
+
+                await supabaseAdmin.table('user_activity').insert(activities);
+
+                // Show success message
+                showResult(`🎉 Demo user created successfully!
+
+✅ User Account: demo@nimbus.dev
+✅ Email Confirmed: Yes
+✅ User Preferences: 8 items
+✅ Sample Events: 4 events
+✅ Alerts: 3 notifications
+✅ Saved Events: 2 items
+✅ Activity Log: 4 entries
+
+🚀 Ready for immediate login and testing!`);
+
+                // Show credentials
+                document.getElementById('credentials').style.display = 'block';
+
+                createBtn.textContent = '✅ Demo User Created!';
+
+            } catch (error) {
+                showResult(`❌ Error creating demo user: ${error.message}`, true);
+                createBtn.disabled = false;
+                createBtn.textContent = '🚀 Create Demo User';
+            }
+        }
+
+        function goToLogin() {
+            window.location.href = 'nimbus.html';
+        }
+
+        // Show initial message
+        showResult(`🎮 Demo User Creator
+
+This tool will create a complete demo account with:
+• Confirmed email (no verification needed)
+• Sample events and preferences
+• Alerts and activity history
+• Ready for immediate testing
+
+Click "Create Demo User" to get started!`);
+    </script>
+</body>
+</html>

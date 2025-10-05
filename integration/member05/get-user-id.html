@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get User ID - Nimbus Helper</title>
+    <style>
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .container {
+            background: rgba(0, 191, 255, 0.1);
+            border: 1px solid #00bfff;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 600px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        .title {
+            color: #00bfff;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px #00bfff;
+        }
+        .btn {
+            background: linear-gradient(45deg, #00bfff, #0080ff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            margin: 8px;
+            font-size: 16px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.4);
+        }
+        .result {
+            background: rgba(57, 255, 20, 0.1);
+            border: 1px solid #39ff14;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .error {
+            background: rgba(255, 71, 87, 0.1);
+            border-color: #ff4757;
+            color: #ff4757;
+        }
+        .instructions {
+            text-align: left;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        .code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 0.5rem 0;
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🔍 Get User ID Helper</h1>
+        <p>This tool helps you get your current user ID for setting up test data.</p>
+        
+        <button class="btn" onclick="getCurrentUser()">Get My User ID</button>
+        <button class="btn" onclick="showLoginForm()">Login First</button>
+        
+        <div id="login-form" style="display: none; margin: 1rem 0;">
+            <input type="email" id="email" placeholder="Email" style="width: 100%; padding: 8px; margin: 4px 0; background: rgba(0,191,255,0.1); border: 1px solid #00bfff; border-radius: 4px; color: white;">
+            <input type="password" id="password" placeholder="Password" style="width: 100%; padding: 8px; margin: 4px 0; background: rgba(0,191,255,0.1); border: 1px solid #00bfff; border-radius: 4px; color: white;">
+            <button class="btn" onclick="login()">Login</button>
+        </div>
+        
+        <div id="result"></div>
+        
+        <div class="instructions">
+            <h3>📋 How to use this User ID:</h3>
+            <ol>
+                <li>Copy the User ID shown above</li>
+                <li>Open <code>test-data-setup.sql</code></li>
+                <li>Replace <code>YOUR_USER_ID_HERE</code> with your actual User ID</li>
+                <li>Run the modified SQL in Supabase SQL Editor</li>
+            </ol>
+            
+            <h3>🔧 Alternative method:</h3>
+            <p>You can also find your User ID in:</p>
+            <div class="code">Supabase Dashboard → Authentication → Users</div>
+        </div>
+    </div>
+
+    <script>
+        // Supabase configuration
+        const supabaseUrl = 'https://ogjjhakrquzhgtbxonjr.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9nampoYWtycXV6aGd0YnhvbmpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk0OTUwNTUsImV4cCI6MjA3NTA3MTA1NX0.C5fsoYz8lvYuMTVn_8oodRMjKt6bKUsYmxn_gy4dMc8';
+        
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        function showResult(content, isError = false) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="result ${isError ? 'error' : ''}">${content}</div>`;
+        }
+
+        async function getCurrentUser() {
+            try {
+                const { data: { user }, error } = await supabase.auth.getUser();
+                
+                if (error) {
+                    showResult(`Error: ${error.message}`, true);
+                    return;
+                }
+                
+                if (!user) {
+                    showResult('No user logged in. Please login first.', true);
+                    return;
+                }
+                
+                const userInfo = `
+                    <h3>✅ User Found!</h3>
+                    <p><strong>User ID:</strong></p>
+                    <div class="code" style="background: rgba(57, 255, 20, 0.2); padding: 1rem; margin: 0.5rem 0; border-radius: 8px; font-size: 14px;">
+                        ${user.id}
+                    </div>
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>Created:</strong> ${new Date(user.created_at).toLocaleString()}</p>
+                    <button class="btn" onclick="copyToClipboard('${user.id}')">📋 Copy User ID</button>
+                `;
+                
+                showResult(userInfo);
+                
+            } catch (error) {
+                showResult(`Connection error: ${error.message}`, true);
+            }
+        }
+
+        function showLoginForm() {
+            document.getElementById('login-form').style.display = 'block';
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                showResult('Please enter both email and password.', true);
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password,
+                });
+                
+                if (error) {
+                    showResult(`Login error: ${error.message}`, true);
+                    return;
+                }
+                
+                showResult('✅ Login successful! Now click "Get My User ID"');
+                document.getElementById('login-form').style.display = 'none';
+                
+            } catch (error) {
+                showResult(`Connection error: ${error.message}`, true);
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showResult(`✅ User ID copied to clipboard!<br><br><strong>Next steps:</strong><br>1. Open test-data-setup.sql<br>2. Replace YOUR_USER_ID_HERE with:<br><div class="code">${text}</div>3. Run the SQL in Supabase`);
+            }).catch(() => {
+                showResult('Copy failed. Please manually copy the User ID above.', true);
+            });
+        }
+
+        // Check if user is already logged in
+        window.addEventListener('load', async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session?.user) {
+                showResult('✅ Already logged in! Click "Get My User ID" to see your ID.');
+            }
+        });
+    </script>
+</body>
+</html>

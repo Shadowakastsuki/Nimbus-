@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Test Setup - Nimbus</title>
+    <style>
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 2rem;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(0, 191, 255, 0.1);
+            border: 1px solid #00bfff;
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        .title {
+            color: #00bfff;
+            text-align: center;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px #00bfff;
+        }
+        .warning {
+            background: rgba(255, 170, 0, 0.1);
+            border: 1px solid #ffaa00;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #ffaa00;
+        }
+        .btn {
+            background: linear-gradient(45deg, #00bfff, #0080ff);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            margin: 8px;
+            font-size: 16px;
+            width: 100%;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .result {
+            background: rgba(57, 255, 20, 0.1);
+            border: 1px solid #39ff14;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .error {
+            background: rgba(255, 71, 87, 0.1);
+            border-color: #ff4757;
+            color: #ff4757;
+        }
+        .step {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-family: monospace;
+            margin: 0.5rem 0;
+            overflow-x: auto;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: rgba(0, 191, 255, 0.1);
+            border: 1px solid #00bfff;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+        }
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🔧 Admin Test Setup</h1>
+        
+        <div class="warning">
+            <h3>⚠️ Admin Tool Warning</h3>
+            <p>This tool uses the SERVICE ROLE KEY to bypass RLS (Row Level Security). Only use this for testing and development. Never expose service role keys in production!</p>
+        </div>
+
+        <div class="step">
+            <h3>Step 1: Create Test User</h3>
+            <p>First, create a test user account that we can use for sample data:</p>
+            <input type="email" id="testEmail" placeholder="test@example.com" value="test@nimbus.dev">
+            <input type="password" id="testPassword" placeholder="password123" value="testpass123">
+            <button class="btn" onclick="createTestUser()">Create Test User</button>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Setup Sample Data</h3>
+            <p>After creating the user, add sample events, preferences, and alerts:</p>
+            <button class="btn" onclick="setupSampleData()" id="setupBtn" disabled>Setup Sample Data</button>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Verify Setup</h3>
+            <button class="btn" onclick="verifySetup()">Verify Test Data</button>
+        </div>
+
+        <div id="result"></div>
+
+        <div class="step">
+            <h3>📋 Manual Alternative</h3>
+            <p>If you prefer to use SQL directly, you can:</p>
+            <ol>
+                <li>Go to Supabase Dashboard → SQL Editor</li>
+                <li>Use this query to create a user and get the ID:</li>
+            </ol>
+            <div class="code">
+-- Create test user (run in SQL Editor with service role permissions)
+INSERT INTO auth.users (
+    instance_id,
+    id,
+    aud,
+    role,
+    email,
+    encrypted_password,
+    email_confirmed_at,
+    created_at,
+    updated_at,
+    raw_app_meta_data,
+    raw_user_meta_data,
+    is_super_admin,
+    confirmation_token,
+    email_change,
+    email_change_token_new,
+    recovery_token
+) VALUES (
+    '00000000-0000-0000-0000-000000000000',
+    gen_random_uuid(),
+    'authenticated',
+    'authenticated',
+    'test@nimbus.dev',
+    crypt('testpass123', gen_salt('bf')),
+    NOW(),
+    NOW(),
+    NOW(),
+    '{"provider": "email", "providers": ["email"]}',
+    '{"full_name": "Test User"}',
+    false,
+    '',
+    '',
+    '',
+    ''
+) RETURNING id;
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Supabase configuration with SERVICE ROLE KEY (for admin operations)
+        const supabaseUrl = 'https://ogjjhakrquzhgtbxonjr.supabase.co';
+        const serviceRoleKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9nampoYWtycXV6aGd0YnhvbmpyIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1OTQ5NTA1NSwiZXhwIjoyMDc1MDcxMDU1fQ.4mOuzlZJxNgsWrrQEdV_0aoJaAL-w2E0aZ9MjbjslRM';
+        
+        // Create admin client with service role key (bypasses RLS)
+        const supabaseAdmin = window.supabase.createClient(supabaseUrl, serviceRoleKey);
+        
+        let testUserId = null;
+
+        function showResult(content, isError = false) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="result ${isError ? 'error' : ''}">${content}</div>`;
+        }
+
+        async function createTestUser() {
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            if (!email || !password) {
+                showResult('Please enter both email and password.', true);
+                return;
+            }
+
+            try {
+                showResult('Creating test user...');
+                
+                // Create user using admin client (bypasses RLS)
+                const { data, error } = await supabaseAdmin.auth.admin.createUser({
+                    email: email,
+                    password: password,
+                    email_confirm: true,
+                    user_metadata: {
+                        full_name: 'Test User'
+                    }
+                });
+
+                if (error) {
+                    showResult(`Error creating user: ${error.message}`, true);
+                    return;
+                }
+
+                testUserId = data.user.id;
+                
+                showResult(`✅ Test user created successfully!
+User ID: ${testUserId}
+Email: ${email}
+
+The user profile should be automatically created by the database trigger.`);
+                
+                document.getElementById('setupBtn').disabled = false;
+                
+            } catch (error) {
+                showResult(`Connection error: ${error.message}`, true);
+            }
+        }
+
+        async function setupSampleData() {
+            if (!testUserId) {
+                showResult('Please create a test user first.', true);
+                return;
+            }
+
+            try {
+                showResult('Setting up sample data...');
+
+                // Insert sample preferences
+                const { error: prefError } = await supabaseAdmin
+                    .from('user_preferences')
+                    .insert([
+                        { user_id: testUserId, activity_type: 'hiking', enabled: true },
+                        { user_id: testUserId, activity_type: 'concerts', enabled: true },
+                        { user_id: testUserId, activity_type: 'fishing', enabled: true },
+                        { user_id: testUserId, activity_type: 'sports', enabled: true },
+                        { user_id: testUserId, activity_type: 'festivals', enabled: true },
+                        { user_id: testUserId, activity_type: 'workshops', enabled: true },
+                        { user_id: testUserId, activity_type: 'gaming', enabled: true }
+                    ]);
+
+                if (prefError) {
+                    showResult(`Error creating preferences: ${prefError.message}`, true);
+                    return;
+                }
+
+                // Insert sample events
+                const eventDate1 = new Date();
+                eventDate1.setDate(eventDate1.getDate() + 7);
+                const eventDate2 = new Date();
+                eventDate2.setDate(eventDate2.getDate() + 14);
+
+                const { data: events, error: eventError } = await supabaseAdmin
+                    .from('events')
+                    .insert([
+                        {
+                            title: 'Cyberpunk Music Festival',
+                            description: 'An immersive electronic music experience with neon lights and futuristic vibes',
+                            location: 'Neo Tokyo Arena, Downtown',
+                            event_date: eventDate1.toISOString(),
+                            created_by: testUserId,
+                            activity_type: 'concerts',
+                            max_attendees: 500,
+                            weather_dependent: false
+                        },
+                        {
+                            title: 'Mountain Hiking Adventure',
+                            description: 'Explore the scenic mountain trails with experienced guides',
+                            location: 'Blue Ridge Mountains',
+                            event_date: eventDate2.toISOString(),
+                            created_by: testUserId,
+                            activity_type: 'hiking',
+                            max_attendees: 20,
+                            weather_dependent: true
+                        }
+                    ])
+                    .select();
+
+                if (eventError) {
+                    showResult(`Error creating events: ${eventError.message}`, true);
+                    return;
+                }
+
+                // Insert sample alerts
+                const { error: alertError } = await supabaseAdmin
+                    .from('alerts')
+                    .insert([
+                        {
+                            user_id: testUserId,
+                            title: 'Weather Alert',
+                            message: 'Rain expected for your hiking event. Consider bringing waterproof gear.',
+                            alert_type: 'weather',
+                            severity: 'medium',
+                            event_id: events[1].id
+                        },
+                        {
+                            user_id: testUserId,
+                            title: 'Event Reminder',
+                            message: 'Your Cyberpunk Music Festival starts in 24 hours!',
+                            alert_type: 'reminder',
+                            severity: 'low',
+                            event_id: events[0].id
+                        }
+                    ]);
+
+                if (alertError) {
+                    showResult(`Error creating alerts: ${alertError.message}`, true);
+                    return;
+                }
+
+                // Save events for user
+                const { error: savedError } = await supabaseAdmin
+                    .from('saved_events')
+                    .insert([
+                        { user_id: testUserId, event_id: events[0].id },
+                        { user_id: testUserId, event_id: events[1].id }
+                    ]);
+
+                if (savedError) {
+                    showResult(`Error saving events: ${savedError.message}`, true);
+                    return;
+                }
+
+                showResult(`✅ Sample data setup complete!
+
+Created:
+- 7 user preferences
+- 2 sample events
+- 2 alerts
+- 2 saved events
+
+You can now test the application with this user:
+Email: ${document.getElementById('testEmail').value}
+Password: ${document.getElementById('testPassword').value}`);
+
+            } catch (error) {
+                showResult(`Setup error: ${error.message}`, true);
+            }
+        }
+
+        async function verifySetup() {
+            if (!testUserId) {
+                showResult('No test user ID available. Please create a test user first.', true);
+                return;
+            }
+
+            try {
+                // Check user profile
+                const { data: profile, error: profileError } = await supabaseAdmin
+                    .from('user_profiles')
+                    .select('*')
+                    .eq('id', testUserId)
+                    .single();
+
+                // Check preferences
+                const { data: preferences, error: prefError } = await supabaseAdmin
+                    .from('user_preferences')
+                    .select('*')
+                    .eq('user_id', testUserId);
+
+                // Check events
+                const { data: events, error: eventError } = await supabaseAdmin
+                    .from('events')
+                    .select('*')
+                    .eq('created_by', testUserId);
+
+                // Check alerts
+                const { data: alerts, error: alertError } = await supabaseAdmin
+                    .from('alerts')
+                    .select('*')
+                    .eq('user_id', testUserId);
+
+                // Check saved events
+                const { data: saved, error: savedError } = await supabaseAdmin
+                    .from('saved_events')
+                    .select('*')
+                    .eq('user_id', testUserId);
+
+                const result = `✅ Verification Results:
+
+User Profile: ${profile ? '✅ Found' : '❌ Not found'}
+Preferences: ${preferences?.length || 0} items
+Events: ${events?.length || 0} items
+Alerts: ${alerts?.length || 0} items
+Saved Events: ${saved?.length || 0} items
+
+Test User ID: ${testUserId}
+Ready for testing: ${profile && preferences?.length > 0 ? '✅ Yes' : '❌ No'}`;
+
+                showResult(result);
+
+            } catch (error) {
+                showResult(`Verification error: ${error.message}`, true);
+            }
+        }
+
+        // Show initial instructions
+        showResult(`🔧 Admin Test Setup Tool
+
+This tool uses the SERVICE ROLE KEY to bypass RLS and create test data.
+
+Steps:
+1. Create a test user account
+2. Setup sample data (events, preferences, alerts)
+3. Verify everything was created correctly
+
+Then you can test the Nimbus application with the test user credentials.`);
+    </script>
+</body>
+</html>
